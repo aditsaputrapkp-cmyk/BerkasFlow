@@ -1,0 +1,43 @@
+{
+  "name": "berkasflow",
+  "version": "1.0.0",
+  "description": "Studio konversi berkas tanpa akun.",
+  "scripts": {
+    "test": "node tests/browser.mjs",
+    "test:theme": "node tests/theme.mjs",
+    "test:offline": "node tests/offline.mjs",
+    "dev": "node scripts/assets.mjs && vite",
+    "build": "node scripts/assets.mjs && tsc && vite build && node scripts/pwa.mjs",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "type": "module",
+  "dependencies": {
+    "@ant-design/icons": "^5.6.1",
+    "@fontsource/inter": "^5.3.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/ind": "^1.0.0",
+    "antd": "^5.29.3",
+    "docx": "^9.20.0",
+    "fflate": "^0.8.4",
+    "papaparse": "^5.7.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0",
+    "three": "^0.188.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
