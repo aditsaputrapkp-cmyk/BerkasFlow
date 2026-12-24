@@ -1,0 +1,61 @@
+name: BerkasFlow CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Frontend build and offline conversions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: python -m pip install -r tests/requirements.txt
+      - name: Verify downloads from the production build
+        shell: bash
+        run: |
+          python -m http.server 4173 --bind 127.0.0.1 --directory dist > "$RUNNER_TEMP/berkasflow-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ > /dev/null
+          BERKASFLOW_WEB=http://127.0.0.1:4173/ npm run test:offline | tee "$RUNNER_TEMP/berkasflow-offline.log"
+          output_dir=$(sed -n 's/^OUTPUT_DIR=//p' "$RUNNER_TEMP/berkasflow-offline.log" | tail -n 1)
+          test -n "$output_dir"
+          python tests/verify_outputs.py "$output_dir" --offline
+
+  api:
+    name: FastAPI container and LibreOffice conversions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r tests/requirements.txt
+      - run: docker build -t berkasflow-api ./backend
+      - name: Verify server conversions
+        shell: bash
+        run: |
+          docker run --rm --detach --name berkasflow-ci-api -e PORT=8001 -p 127.0.0.1:8000:8001 berkasflow-api
+          trap 'docker logs berkasflow-ci-api; docker stop berkasflow-ci-api' EXIT
+          curl --silent --show-error --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          BERKASFLOW_API=http://127.0.0.1:8000 python tests/backend_test.py
