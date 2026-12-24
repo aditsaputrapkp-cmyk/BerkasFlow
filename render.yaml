@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: berkasflow-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: BERKASFLOW_CONCURRENCY
+        value: "1"
+      - key: BERKASFLOW_ORIGINS
+        sync: false

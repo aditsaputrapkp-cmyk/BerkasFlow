@@ -8,4 +8,4 @@ RUN useradd --create-home studio
 USER studio
 ENV HOME=/home/studio
 EXPOSE 8000
-CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port \"${PORT:-8000}\" --limit-concurrency 12"]
+CMD ["sh", "-c", "exec uvicorn app:app --host 0.0.0.0 --port \"${PORT:-8000}\" --limit-concurrency \"${BERKASFLOW_CONCURRENCY:-12}\""]
