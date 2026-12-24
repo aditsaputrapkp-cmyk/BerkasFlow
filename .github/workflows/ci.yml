@@ -55,7 +55,31 @@ jobs:
       - name: Verify server conversions
         shell: bash
         run: |
-          docker run --rm --detach --name berkasflow-ci-api -e PORT=8001 -p 127.0.0.1:8000:8001 berkasflow-api
-          trap 'docker logs berkasflow-ci-api; docker stop berkasflow-ci-api' EXIT
-          curl --silent --show-error --fail --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
-          BERKASFLOW_API=http://127.0.0.1:8000 python tests/backend_test.py
+          api_url=http://127.0.0.1:8000
+          container=$(docker run --detach -e PORT=8001 -p 127.0.0.1:8000:8001 berkasflow-api)
+          cleanup() {
+            docker logs "$container" || true
+            docker rm --force "$container" >/dev/null || true
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for attempt in {1..45}; do
+            if curl --silent --fail --max-time 2 "$api_url/health"; then
+              echo
+              ready=true
+              break
+            fi
+            if [[ $(docker inspect --format '{{.State.Running}}' "$container") != true ]]; then
+              echo "::error::FastAPI container exited before /health became ready."
+              exit 1
+            fi
+            sleep 1
+          done
+          if [[ $ready != true ]]; then
+            echo "::error::FastAPI did not respond on /health after 45 attempts."
+            curl --silent --show-error --fail --max-time 2 "$api_url/health" || true
+            exit 1
+          fi
+
+          BERKASFLOW_API="$api_url" python tests/backend_test.py
