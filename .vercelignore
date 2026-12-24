@@ -1,0 +1,13 @@
+# Backend FastAPI dijalankan di Render, bukan di Vercel.
+backend/
+tests/
+render.yaml
+
+# File lokal / hasil pengujian
+.venv/
+__pycache__/
+*.py[cod]
+.ocr-assets/
+.netlify/
+playwright-report/
+test-results/
