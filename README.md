@@ -49,7 +49,7 @@ Periksa [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) untuk melih
 
 Di [BerkasFlow publik](https://berkasflow.vercel.app), konversi server otomatis menggunakan `https://berkasflow-api.vercel.app`. Pengguna cukup mengonfirmasi pengiriman berkas saat diminta.
 
-Untuk instalasi lain, frontend membaca `VITE_API_URL` saat build sebagai alamat awal. Mode server tetap perlu diaktifkan di browser. Tanpa LibreOffice, API masih mendukung DOCX → README dan IPYNB → PDF.
+Untuk instalasi lain, frontend membaca `VITE_API_URL` saat build sebagai alamat awal. Mode server tetap perlu diaktifkan di browser. Tanpa LibreOffice, API memakai perender bawaan untuk ekspor PDF dari DOCX dan PPTX.
 
 ## Peta format dan catatan hasil
 
@@ -57,7 +57,8 @@ Untuk instalasi lain, frontend membaca `VITE_API_URL` saat build sebagai alamat 
 | --- | --- | --- |
 | DOCX | TXT | Office Tools |
 | DOCX | PDF, README.md | FastAPI |
-| PPTX | TXT | Office Tools |
+| Markdown (.md, .markdown) | DOCX, PDF | FastAPI |
+| PPTX | TXT, DOCX (teks slide) | Office Tools |
 | PPTX | PNG, JPG, PDF, ZIP berisi PDF dan PNG | FastAPI |
 | PDF | PNG, JPG, README.md, DOCX teks, gabung 2–12, pisah, putar, kompres | PDF Tools |
 | PDF hasil pindai | DOCX teks melalui OCR | PDF Tools + OCR Tools |
@@ -69,12 +70,12 @@ Untuk instalasi lain, frontend membaca `VITE_API_URL` saat build sebagai alamat 
 | CSV | JSON atau XLSX | Data Tools |
 | JSON | CSV | Data Tools |
 | XLSX | CSV per lembar kerja | Data Tools |
-| MD, PPTX | MD → DOCX, MD → PDF, PPTX → DOCX | Segera hadir |
 
 - Batas masukan 10 MB total. Batas hasil 40 MB. Gambar lokal dibatasi hingga 16 megapiksel. Paket Office dibatasi hingga 100 MB isi hasil ekstraksi. Jika kompresi menghasilkan berkas yang lebih besar pada dimensi yang sama, aplikasi mengembalikan gambar semula.
 - Rentang kosong memilih semua halaman atau slide. Masukkan `3,1-2` untuk memilih halaman ketiga, lalu pertama dan kedua. Rotasi mempertahankan urutan semua halaman. Gunakan tombol naik/turun untuk mengubah urutan penggabungan.
 - Ekspor yang menghasilkan beberapa berkas akan dibundel sebagai ZIP. Paket presentasi selalu ZIP. Pilihan pisah PDF dapat membuat satu berkas per halaman atau satu PDF dari gabungan halaman yang dipilih.
 - TXT, Markdown, dan DOCX dari PDF mengutamakan isi teks. Tata letak, tabel bergaya, dan media tertanam mungkin berubah. Notebook mengekspor catatan, sumber kode, dan output teks tersimpan. PDF notebook menyajikan isi tersebut sebagai teks. Kode notebook tidak dijalankan. XLSX memakai nilai sel tersimpan, termasuk hasil formula yang tersedia. JSON ke CSV menerima array objek.
+- Ekspor Markdown mempertahankan judul, daftar, kutipan, kode, dan tabel dasar. Gambar ditulis sebagai teks alternatif. DOCX dari PPTX menyimpan teks yang bisa diedit per slide. Untuk tata letak slide, pilih PDF atau gambar.
 - Browser menyimpan preferensi dan aset aplikasi. Hasil konversi tersedia selama sesi halaman dan dapat disimpan lewat tombol unduh. FastAPI memakai direktori sementara saat menjalankan LibreOffice dan membersihkannya setelah pekerjaan selesai.
 
 **Kompres PDF** menyediakan mode pertahankan teks dan mode pindai. Mode pindai menyimpan halaman sebagai gambar jika ukurannya berhasil diperkecil. Jika hasil kedua mode tidak lebih kecil, BerkasFlow mengembalikan PDF asli. **Buat arsip ZIP** mengemas hingga 12 berkas dengan format yang didukung tanpa mengubah isinya. **Tingkatkan HD** memperbesar gambar dan mempertajam tepi hingga batas 16 megapiksel.
