@@ -4,13 +4,13 @@ Studio konversi berkas tanpa akun. Frontend memakai React, TypeScript, Vite, dan
 
 ## Cara menggunakan BerkasFlow
 
-1. Buka **Konverter**. Pilih berkas sendiri atau klik **Berkas contoh**.
-2. Pilih **Format tujuan**. Jika pilihan memakai modul, buka **Pusat Modul** dan unduh modul yang diminta.
+1. Buka **Olah Berkas**. Pilih berkas sendiri atau klik **Berkas contoh**.
+2. Pilih **Format tujuan**. Jika pilihan memakai modul, buka **Modul Offline** dan unduh modul yang diminta.
 3. Klik **Konversi berkas**, tunggu hasilnya, lalu klik **Unduh hasil**. Jika hasilnya ZIP, buka arsipnya untuk melihat semua berkas.
 
 **Kalau ingin memakai BerkasFlow tanpa internet**, unduh modul saat masih online dan tunggu sampai statusnya **Terpasang**. Untuk PDF hasil pindai, pasang **PDF Tools** dan **OCR Tools**. Operasi berstatus **Perlu server** membutuhkan koneksi ke FastAPI. Jika unduhan modul gagal, sambungkan internet dan klik **Unduh** lagi.
 
-Buka **Panduan** di area Konverter untuk contoh rentang halaman, batas jumlah berkas, dan cara mengatasi kesalahan.
+Buka **Panduan** di area Olah Berkas untuk contoh rentang halaman, batas jumlah berkas, dan cara mengatasi kesalahan.
 
 ## Jalankan frontend
 
@@ -45,7 +45,7 @@ python -m pip install -r backend/requirements.txt
 python -m uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-Periksa [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) untuk melihat operasi yang dilayani. Di BerkasFlow, buka **Pengaturan**, masukkan `http://127.0.0.1:8000`, aktifkan **Mode server**, dan tunggu status **Server siap digunakan**. Saat menjalankan operasi server, konfirmasi pengiriman berkas di dialog.
+Periksa [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) untuk melihat operasi yang dilayani. Di BerkasFlow, buka **Preferensi**, masukkan `http://127.0.0.1:8000`, aktifkan **Mode server**, dan tunggu status **Server siap digunakan**. Saat menjalankan operasi server, konfirmasi pengiriman berkas di dialog.
 
 Di [BerkasFlow publik](https://berkasflow.vercel.app), konversi server otomatis menggunakan `https://berkasflow-api.vercel.app`. Pengguna cukup mengonfirmasi pengiriman berkas saat diminta.
 
@@ -114,7 +114,7 @@ docker run --rm -p 8000:8000 -e BERKASFLOW_ORIGINS=https://berkasflow.example be
 
 Isi `BERKASFLOW_ORIGINS` dengan origin HTTPS frontend yang sebenarnya, tanpa path atau garis miring di akhir. Jika ada beberapa domain, pisahkan dengan koma. Cek `/health` di URL API dan pastikan daftar operasi yang dibutuhkan muncul.
 
-Masukkan URL HTTPS API di **Pengaturan → Alamat API**, atau set `VITE_API_URL` pada environment build Netlify agar alamatnya terisi saat pengguna pertama kali membuka aplikasi. Build ulang frontend jika nilai tersebut berubah. Pengguna mengaktifkan **Mode server** untuk fitur yang memerlukannya.
+Masukkan URL HTTPS API di **Preferensi → Alamat API**, atau set `VITE_API_URL` pada environment build Netlify agar alamatnya terisi saat pengguna pertama kali membuka aplikasi. Build ulang frontend jika nilai tersebut berubah. Pengguna mengaktifkan **Mode server** untuk fitur yang memerlukannya.
 
 Jika memakai penyedia lain, sajikan hasil build dari root HTTPS. Pertahankan tipe MIME JavaScript untuk `sw.js` dan `.mjs`, `application/wasm` untuk `.wasm`, serta `application/manifest+json` untuk manifest. Pakai `Cache-Control: no-cache` bagi HTML, `sw.js`, dan `modules.json`. Berkas `.traineddata` harus disajikan sebagai aset biner.
 
