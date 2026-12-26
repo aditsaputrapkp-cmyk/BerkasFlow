@@ -89,7 +89,6 @@ function CardTitle({icon,title,detail}:{icon:ReactNode;title:string;detail:strin
   return <div className="card-title"><span className="title-icon">{icon}</span><div><h2>{title}</h2><p>{detail}</p></div></div>
 }
 function OperationStatus({op,installed,online,serverReady}:{op:Operation;installed:Module[];online:boolean;serverReady:boolean}) {
-  if (op.soon) return <Tag>Segera hadir</Tag>
   if (op.server) return <Tag color={serverReady && online ? 'green':'blue'}>{serverReady && online?'Server siap':'Perlu server'}</Tag>
   const missing = op.modules?.filter(id=>!installed.includes(id))
   if (missing?.length) return <Tag color="purple">Perlu modul</Tag>
@@ -135,7 +134,7 @@ export default function Studio() {
   const ext = files[0] ? normalize(files[0].name) : ''
   const baseOps = operations(ext)
   const merge = mergeOperation(files.map(file=>normalize(file.name)))
-  const allowed = baseOps.filter(item=>!item.soon && (files.length<2 || item.id===merge || item.id==='archive-zip'))
+  const allowed = baseOps.filter(item=>files.length<2 || item.id===merge || item.id==='archive-zip')
   const op = allowed.find(item=>item.id===opId) ?? allowed[0]
   const missing = op?.modules?.filter(id=>!installed.includes(id)) ?? []
   const total = files.reduce((sum,file)=>sum+file.size,0)
@@ -325,8 +324,8 @@ export default function Studio() {
   const formatMap = <section className="panel format-map" ref={map} aria-labelledby={view==='format'?'format-page-title':'map-title'}>
     {view!=='format' && <div className="section-head"><div className="card-title"><span className="title-icon"><CompassOutlined aria-hidden="true"/></span><div><h2 id="map-title">Daftar Format</h2><p>Lihat format, tujuan, dan status setiap operasi.</p></div></div></div>}
     <Tabs activeKey={group} onChange={v=>setGroup(v as Group)} items={groups.map(g=>({key:g.id,label:<span className="tab-label">{groupIcons[g.id]} {g.id}</span>,
-      children:<div className="map-rows">{[...g.ext,...(g.id==='Dokumen'?['MD']:[])].flatMap(source=>operations(source).map(item=>
-        <button type="button" className="map-row" disabled={item.soon || running || loadingSample} key={source+item.id} onClick={()=>openFormat(source,item)}><span className={'format-pill '+g.tone}>{source}</span><ArrowRightOutlined className="map-arrow"/>
+      children:<div className="map-rows">{g.ext.flatMap(source=>operations(source).map(item=>
+        <button type="button" className="map-row" disabled={running || loadingSample} key={source+item.id} onClick={()=>openFormat(source,item)}><span className={'format-pill '+g.tone}>{source}</span><ArrowRightOutlined className="map-arrow"/>
           <span className="map-op">{item.label}</span>
           <OperationStatus op={item} online={online} serverReady={!!serverReady && !!health?.operations.includes(item.id)} installed={installed}/>
         </button>))}</div>}))}/>
@@ -373,9 +372,10 @@ export default function Studio() {
                 onChange={value=>{setOpId(value);setOpts(defaults);setResult(undefined);setError('')}}/>
             </label>
             {!files.length && <div className="no-options"><span><SlidersOutlined aria-hidden="true"/></span><strong>Belum ada berkas</strong><p>Opsi konversi muncul setelah berkas dipilih.</p></div>}
-            {!!files.length && !op && <Alert type="info" showIcon message="Konversi format ini segera hadir."/>}
+            {!!files.length && !op && <Alert type="info" showIcon message="Tidak ada pilihan konversi untuk berkas ini."/>}
             {op && <div className="option-fields">
               <OperationStatus op={op} online={online} installed={installed} serverReady={!!serverReady && !!health?.operations.includes(op.id)}/>
+              {op.id==='pptx-docx' && <Alert type="info" showIcon message="Hasil DOCX berisi teks yang bisa diedit, dengan judul untuk setiap slide."/>}
               {op.range && <label className="field">{ext==='PPTX'?'Rentang slide':'Rentang halaman'}<Input disabled={running} maxLength={2000} value={opts.range} onChange={e=>update('range',e.target.value)} placeholder="Semua · contoh: 1-3,5"/></label>}
               {op.id==='upscale' && <>
                 <label className="field">Skala resolusi<Select aria-label="Skala resolusi" disabled={running} value={opts.hdScale}
