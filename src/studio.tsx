@@ -32,6 +32,7 @@ type View = typeof views[number]['key']
 type InstallPrompt = Event & { prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}> }
 type Prefs = {eco:boolean;seaAnimation:boolean;serverEnabled:boolean;endpoint:string}
 const preset:Prefs = {eco:false,seaAnimation:true,serverEnabled:false,endpoint:import.meta.env.VITE_API_URL ?? ''}
+const publicApi = location.hostname === 'berkasflow.vercel.app' ? 'https://berkasflow-api.vercel.app' : ''
 const sampleFor:Record<Group,string> = {Dokumen:'docx',Presentasi:'pptx',PDF:'pdf',Gambar:'png',Notebook:'ipynb',Data:'csv'}
 const groupIcons: Record<Group,ReactNode> = {Dokumen:<FileTextOutlined aria-hidden="true"/>,Presentasi:<BarsOutlined aria-hidden="true"/>,PDF:<FilePdfOutlined aria-hidden="true"/>,Gambar:<FileImageOutlined aria-hidden="true"/>,Notebook:<ReadOutlined aria-hidden="true"/>,Data:<FileExcelOutlined aria-hidden="true"/>}
 const guidance = [
@@ -128,8 +129,9 @@ export default function Studio() {
   const workbench = useRef<HTMLElement>(null)
   const map = useRef<HTMLElement>(null)
   const guide = useRef<HTMLElement>(null)
-  const api = serverUrl(prefs.endpoint)
-  const serverReady = prefs.serverEnabled && health?.url === api && health.operations.length > 0
+  const api = publicApi || serverUrl(prefs.endpoint)
+  const serverEnabled = !!publicApi || prefs.serverEnabled
+  const serverReady = serverEnabled && health?.url === api && health.operations.length > 0
   const ext = files[0] ? normalize(files[0].name) : ''
   const baseOps = operations(ext)
   const merge = mergeOperation(files.map(file=>normalize(file.name)))
@@ -170,7 +172,7 @@ export default function Studio() {
     if (view==='penyimpanan') storage().then(setDisk).catch(()=>message.error('Statistik penyimpanan tidak dapat dibaca.'))
   },[view,installed,message])
   useEffect(()=>{
-    if (!api || !online || !prefs.serverEnabled) return
+    if (!api || !online || !serverEnabled) return
     const controller = new AbortController()
     let active = true
     const timer = setTimeout(()=>controller.abort(),6000)
@@ -183,7 +185,7 @@ export default function Studio() {
     }).catch(()=>{if(active)setHealth(current=>current?.url===api ? undefined : current)})
       .finally(()=>{clearTimeout(timer);if (active) setChecking(false)})
     return ()=>{active=false;clearTimeout(timer);controller.abort();setChecking(false)}
-  },[api,online,prefs.serverEnabled])
+  },[api,online,serverEnabled])
 
   function go(next:View,section?:'map'|'guide'|'workbench') {
     setView(next);setDrawer(false)
@@ -486,12 +488,12 @@ export default function Studio() {
           <Switch aria-label="Animasi laut 3D" checked={prefs.seaAnimation} onChange={value=>setPrefs(old=>({...old,seaAnimation:value}))}/></div></section>
         <section className="panel setting-card"><div className="setting-head"><CardTitle icon={<ThunderboltOutlined aria-hidden="true"/>} title="Mode hemat sumber daya" detail="Gunakan gambar terumbu statis dan render PDF yang lebih ringan."/>
           <Switch aria-label="Mode hemat sumber daya" checked={prefs.eco} onChange={value=>setPrefs(old=>({...old,eco:value}))}/></div></section>
-        <section className="panel setting-card"><div className="setting-head"><CardTitle icon={<DatabaseOutlined aria-hidden="true"/>} title="Mode server" detail="Gunakan FastAPI untuk ekspor dokumen, presentasi, dan notebook tertentu."/>
-          <Switch aria-label="Mode server" disabled={!api} checked={prefs.serverEnabled && !!api} onChange={value=>setPrefs(old=>({...old,serverEnabled:value}))}/></div>
-          <label className="field server-field">Alamat API<Input value={prefs.endpoint} onChange={e=>{const endpoint=e.target.value;setHealth(undefined);setPrefs(old=>({...old,endpoint,serverEnabled:!!serverUrl(endpoint) && old.serverEnabled}))}} placeholder="http://localhost:8000"/></label>
-          {prefs.endpoint && !api && <Alert type="warning" showIcon message="Gunakan URL HTTPS atau HTTP localhost tanpa parameter."/ >}
-          {api && prefs.serverEnabled && <Alert type={serverReady && online ? 'success':checking?'info':'warning'} showIcon message={checking?'Memeriksa koneksi server…':serverReady && online?'Server siap digunakan.':'Server tidak dapat dihubungi.'}/>}
-          {!prefs.serverEnabled && <Alert type="info" showIcon message="Isi alamat API untuk mengaktifkan mode server. Konversi lokal tetap tersedia."/>}
+        <section className="panel setting-card"><div className="setting-head"><CardTitle icon={<DatabaseOutlined aria-hidden="true"/>} title="Mode server" detail={publicApi ? "Gunakan server BerkasFlow untuk ekspor dokumen, presentasi, dan notebook tertentu." : "Gunakan FastAPI untuk ekspor dokumen, presentasi, dan notebook tertentu."}/>
+          {!publicApi && <Switch aria-label="Mode server" disabled={!api} checked={prefs.serverEnabled && !!api} onChange={value=>setPrefs(old=>({...old,serverEnabled:value}))}/>}</div>
+          {!publicApi && <label className="field server-field">Alamat API<Input value={prefs.endpoint} onChange={e=>{const endpoint=e.target.value;setHealth(undefined);setPrefs(old=>({...old,endpoint,serverEnabled:!!serverUrl(endpoint) && old.serverEnabled}))}} placeholder="http://localhost:8000"/></label>}
+          {!publicApi && prefs.endpoint && !api && <Alert type="warning" showIcon message="Gunakan URL HTTPS atau HTTP localhost tanpa parameter."/ >}
+          {api && serverEnabled && <Alert type={serverReady && online ? 'success':checking?'info':'warning'} showIcon message={checking?'Memeriksa koneksi server…':serverReady && online?'Server siap digunakan.':'Server tidak dapat dihubungi.'}/>}
+          {!serverEnabled && <Alert type="info" showIcon message="Isi alamat API untuk mengaktifkan mode server. Konversi lokal tetap tersedia."/>}
         </section>
         <section className="panel setting-card"><CardTitle icon={<RedoOutlined aria-hidden="true"/>} title="Preferensi browser" detail="Preferensi tersimpan pada perangkat ini."/>
           <div className="setting-actions"><Button danger onClick={resetPrefs}>Reset preferensi</Button><Button onClick={()=>go('konverter','map')}>Peta Format</Button><Button onClick={()=>go('konverter','guide')}>Panduan</Button></div>
