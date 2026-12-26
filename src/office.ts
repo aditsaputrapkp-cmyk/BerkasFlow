@@ -1,5 +1,6 @@
 import { unzipSync } from 'fflate'
 import { checkOffice, fromBytes, stem } from './bytes'
+import { word } from './word'
 import { pageIndices, type Operation, type Options } from './catalog'
 const decoder = new TextDecoder()
 function xml(bytes?: Uint8Array) {
@@ -26,7 +27,14 @@ export async function convert(file: File, op: Operation, opts: Options) {
       return new URL(target,'https://office.invalid/ppt/').pathname.slice(1)
     })
     if (!slides.length) throw Error('Presentasi tidak berisi slide.')
-    result = pageIndices(opts.range,slides.length).map(i=>`Slide ${i+1}\n${paragraphs(xml(entries[slides[i]]))}`).join('\n\n')
+    const selected = pageIndices(opts.range,slides.length)
+    const content = selected.map(i=>paragraphs(xml(entries[slides[i]])))
+    const headings = selected.map(i=>`Slide ${i+1}`)
+    if (op.id === 'pptx-docx') {
+      if (!content.some(text=>text.trim())) throw Error('Tidak ada teks pada slide yang dipilih.')
+      return word(content,stem(file.name)+'.docx',headings)
+    }
+    result = content.map((text,i)=>headings[i]+'\n'+text).join('\n\n')
   }
   if (!result.trim()) throw Error('Tidak ada teks yang dapat diekspor.')
   return fromBytes(stem(file.name)+'.txt',result,'text/plain;charset=utf-8')
