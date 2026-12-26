@@ -47,7 +47,9 @@ python -m uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8000
 
 Periksa [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) untuk melihat operasi yang dilayani. Di BerkasFlow, buka **Pengaturan**, masukkan `http://127.0.0.1:8000`, aktifkan **Mode server**, dan tunggu status **Server siap digunakan**. Saat menjalankan operasi server, konfirmasi pengiriman berkas di dialog.
 
-Kode frontend juga membaca `VITE_API_URL` saat build sebagai alamat awal. Mode server tetap perlu diaktifkan di browser. Tanpa LibreOffice, API masih mendukung DOCX → README dan IPYNB → PDF.
+Di [BerkasFlow publik](https://berkasflow.vercel.app), konversi server otomatis menggunakan `https://berkasflow-api.vercel.app`. Pengguna cukup mengonfirmasi pengiriman berkas saat diminta.
+
+Untuk instalasi lain, frontend membaca `VITE_API_URL` saat build sebagai alamat awal. Mode server tetap perlu diaktifkan di browser. Tanpa LibreOffice, API masih mendukung DOCX → README dan IPYNB → PDF.
 
 ## Peta format dan catatan hasil
 
