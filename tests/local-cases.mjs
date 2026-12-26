@@ -1,6 +1,7 @@
 export async function localConversions(check,splitRange) {
   await check('docx-txt','docx','TXT')
   await check('pptx-txt','pptx','TXT',{range:'3,1'})
+  await check('pptx-docx','pptx','DOCX (teks slide)',{range:'3,1'})
   await check('ipynb-md','ipynb','Markdown')
   await check('csv-json','csv','JSON')
   await check('json-csv','json','CSV')
