@@ -42,9 +42,16 @@ def image(data, fmt, size=None):
 
 for name in ("docx-txt","offline-office"):
     assert "Contoh dokumen" in text(name)
+slides = docx("pptx-docx")
+assert slides.index("Slide 3") < slides.index("Slide 1") and "Slide 2" not in slides
+assert "slide 3" in slides and "slide 1" in slides
 if not offline_only:
     assert "# BerkasFlow" in text("docx-md") and "**teks tebal.**" in text("docx-md")
-    for name, phrase in [("docx-pdf","Contoh dokumen"),("pptx-pdf","slide 2"),("ipynb-pdf","Contoh notebook")]:
+    document = Document(get("md-docx"))
+    assert document.paragraphs[0].style.name == "Heading 1"
+    assert any(run.bold and run.text == "ekspor dokumen" for p in document.paragraphs for run in p.runs)
+    assert document.tables[0].cell(1, 1).text == "PDF atau DOCX"
+    for name, phrase in [("md-pdf","Contoh Markdown BerkasFlow"),("docx-pdf","Contoh dokumen"),("pptx-pdf","slide 2"),("ipynb-pdf","Contoh notebook")]:
         with pdf(name) as result:
             assert len(result)==1 and phrase in result[0].get_text()
 assert "Slide 3" in text("pptx-txt") and "Slide 1" in text("pptx-txt") and "Slide 2" not in text("pptx-txt")
