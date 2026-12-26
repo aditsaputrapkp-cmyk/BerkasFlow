@@ -45,11 +45,23 @@ for op in OPERATIONS:
     data = response.content
     if op.endswith("-md"):
         assert "# BerkasFlow" in data.decode() and "**teks tebal.**" in data.decode()
+    elif op == "md-docx":
+        from docx import Document
+        doc = Document(BytesIO(data))
+        assert doc.paragraphs[0].text == "Contoh Markdown BerkasFlow"
+        assert doc.paragraphs[0].style.name == "Heading 1"
+        assert any(run.bold and run.text == "ekspor dokumen" for p in doc.paragraphs for run in p.runs)
+        assert any(p.text == "2. Unduh hasil." for p in doc.paragraphs)
+        assert doc.tables[0].cell(1, 1).text == "PDF atau DOCX"
     elif op.endswith("-pdf"):
         with pdf(data) as result:
             assert len(result) == 1
             content = result[0].get_text()
-            assert ("slide 2" if op.startswith("pptx") else "Contoh notebook" if op.startswith("ipynb") else "Contoh dokumen") in content
+            expected = {"pptx-pdf": "slide 2", "ipynb-pdf": "Contoh notebook",
+                        "docx-pdf": "Contoh dokumen", "md-pdf": "Contoh Markdown BerkasFlow"}
+            assert expected[op] in content
+            if op == "md-pdf":
+                assert all(text in content for text in ("PDF atau DOCX", "2. Unduh hasil.", "contoh kode"))
     elif op.endswith("-zip"):
         with zipfile.ZipFile(BytesIO(data)) as archive:
             assert archive.namelist() == ["presentasi.pdf","slide-3.png","slide-1.png"]
@@ -61,6 +73,9 @@ for op in OPERATIONS:
         raster(data,"PNG" if op.endswith("-png") else "JPEG")
     print("PASS",op)
 
+assert call("md-docx", ext="markdown", data=b"# Alternate extension").status_code == 200
+assert call("md-docx", data=b"   ").status_code == 422
+assert call("md-pdf", data=bytes([0, 255])).status_code == 422
 assert call("pptx-pdf","5").status_code == 422
 assert call("docx-pdf",data=b"invalid").status_code == 422
 assert call("docx-pdf",ext="png").status_code == 422
