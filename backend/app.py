@@ -31,6 +31,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph as PdfParagraph, SimpleDocTemplate, Spacer, Table as PdfTable, TableStyle
 
+from markdown_export import markdown_document
+
 ON_VERCEL = bool(os.getenv("VERCEL"))
 LIMIT_MB = 4 if ON_VERCEL else 10
 MAX_OUTPUT_MB = 4 if ON_VERCEL else 40
@@ -40,11 +42,12 @@ SOFFICE = os.getenv("BERKASFLOW_SOFFICE") or shutil.which("soffice") or shutil.w
 OPERATIONS = {
     "docx-md": "docx", "docx-pdf": "docx", "pptx-pdf": "pptx",
     "pptx-png": "pptx", "pptx-jpg": "pptx", "pptx-zip": "pptx",
-    "ipynb-pdf": "ipynb",
+    "ipynb-pdf": "ipynb", "md-docx": "md", "md-pdf": "md",
 }
 BUSY = threading.BoundedSemaphore(2)
 MIME = {"pdf": "application/pdf", "md": "text/markdown", "png": "image/png",
-        "jpg": "image/jpeg", "zip": "application/zip"}
+        "jpg": "image/jpeg", "zip": "application/zip",
+        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 
 
 class BodyLimit:
@@ -208,7 +211,10 @@ def notebook_pdf(data):
 
 
 def docx_pdf(data):
-    doc = Document(io.BytesIO(data))
+    return document_pdf(Document(io.BytesIO(data)))
+
+
+def document_pdf(doc, markdown=False):
     styles = getSampleStyleSheet()
     base = ParagraphStyle("doc-base", parent=styles["BodyText"], fontName="Helvetica", fontSize=11, leading=15)
     cell = ParagraphStyle("doc-cell", parent=base, fontSize=9, leading=12)
@@ -224,6 +230,11 @@ def docx_pdf(data):
                 size = heading_sizes[style_name]
                 style = ParagraphStyle("doc-h", parent=base, fontName="Helvetica-Bold", fontSize=size, leading=size * 1.3,
                                        spaceBefore=6 if style_name != "Title" else 0, spaceAfter=6)
+            elif markdown and style_name == "Markdown Code":
+                style = ParagraphStyle("md-code", parent=base, fontName="Courier", fontSize=9, leading=13,
+                                       backColor=colors.HexColor("#f1f5f9"), spaceBefore=5)
+            elif markdown and style_name == "Quote":
+                style = ParagraphStyle("md-quote", parent=base, leftIndent=14, textColor=colors.HexColor("#475569"))
             elif style_name.startswith("List Bullet"):
                 markup = "• " + markup
                 style = ParagraphStyle("doc-li", parent=base, leftIndent=14, bulletIndent=4)
@@ -232,18 +243,23 @@ def docx_pdf(data):
                 style = ParagraphStyle("doc-ol", parent=base, leftIndent=16, bulletIndent=4)
             else:
                 style = base
+            if markdown and block.paragraph_format.left_indent:
+                style = ParagraphStyle("md-indent", parent=style, leftIndent=block.paragraph_format.left_indent.pt)
             flow.append(PdfParagraph(markup, style))
         elif isinstance(block, Table):
             rows = []
             for row in block.rows:
-                cells = [PdfParagraph(html.escape(cell_item.text, quote=False).replace("\n", "<br/>"), cell) for cell_item in row.cells]
+                cells = [PdfParagraph(
+                    "<br/>".join(_docx_paragraph_markup(p) for p in item.paragraphs) if markdown
+                    else html.escape(item.text, quote=False).replace("\n", "<br/>"), cell
+                ) for item in row.cells]
                 if cells:
                     rows.append(cells)
             if rows:
                 columns = max(len(row) for row in rows)
                 for row in rows:
                     row.extend([""] * (columns - len(row)))
-                table = PdfTable(rows, colWidths=[(A4[0] - 112) / columns] * columns, repeatRows=1)
+                table = PdfTable(rows, colWidths=[(A4[0] - 112) / columns] * columns, repeatRows=1, splitInRow=int(markdown))
                 table.setStyle(TableStyle([
                     ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
                     ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
@@ -271,6 +287,10 @@ def _docx_paragraph_markup(paragraph):
                 parts.append(f'<link href="{html.escape(url, quote=True)}" color="#1d4ed8">{label}</link>')
             else:
                 parts.append(label)
+            continue
+        if part.font.name == "Courier New":
+            text = html.escape(part.text.expandtabs(4), quote=False).replace(" ", "&#160;").replace("\n", "<br/>")
+            parts.append(f'<font name="Courier">{text}</font>')
             continue
         text = html.escape(part.text, quote=False).replace("\n", "<br/>")
         if not text:
@@ -548,7 +568,10 @@ def render_slide(page, ext, quality):
 def convert(file: UploadFile = File(...), operation: str = Form(...),
             range: str = Form("",max_length=2000), quality: int = Form(85,ge=1,le=100)):
     kind = OPERATIONS.get(operation)
-    if not kind or not file.filename or file.filename.rsplit(".",1)[-1].lower() != kind:
+    ext = (file.filename or "").rsplit(".", 1)[-1].lower()
+    if ext == "markdown":
+        ext = "md"
+    if not kind or ext != kind:
         raise HTTPException(422, "Format input tidak cocok dengan operasi.")
     if not BUSY.acquire(blocking=False):
         raise HTTPException(503, "Server sedang sibuk. Coba lagi.")
@@ -564,6 +587,14 @@ def convert(file: UploadFile = File(...), operation: str = Form(...),
             name, output = "README.md", docx_markdown(data)
         elif operation == "ipynb-pdf":
             name, output = "notebook.pdf", notebook_pdf(data)
+        elif kind == "md":
+            document = markdown_document(data)
+            if operation == "md-docx":
+                buffer = io.BytesIO()
+                document.save(buffer)
+                name, output = "markdown.docx", buffer.getvalue()
+            else:
+                name, output = "markdown.pdf", document_pdf(document, markdown=True)
         else:
             output = render_office(data,kind)
             name = "dokumen.pdf"
