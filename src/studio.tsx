@@ -21,12 +21,12 @@ import {useReefAnimation} from './reef-animation'
 import reefPanorama from './assets/terumbu-panorama.webp'
 
 const views = [
-  {key:'beranda',name:'Beranda',icon:<HomeOutlined aria-hidden="true"/>},
-  {key:'konverter',name:'Konverter',icon:<SwapOutlined aria-hidden="true"/>},
-  {key:'format',name:'Peta Format',icon:<CompassOutlined aria-hidden="true"/>},
-  {key:'modul',name:'Pusat Modul',icon:<AppstoreOutlined aria-hidden="true"/>},
-  {key:'penyimpanan',name:'Penyimpanan',icon:<HddOutlined aria-hidden="true"/>},
-  {key:'pengaturan',name:'Pengaturan',icon:<SettingOutlined aria-hidden="true"/>},
+  {key:'beranda',name:'Jelajah',icon:<HomeOutlined aria-hidden="true"/>},
+  {key:'konverter',name:'Olah Berkas',icon:<SwapOutlined aria-hidden="true"/>},
+  {key:'format',name:'Daftar Format',icon:<CompassOutlined aria-hidden="true"/>},
+  {key:'modul',name:'Modul Offline',icon:<AppstoreOutlined aria-hidden="true"/>},
+  {key:'penyimpanan',name:'Ruang Lokal',icon:<HddOutlined aria-hidden="true"/>},
+  {key:'pengaturan',name:'Preferensi',icon:<SettingOutlined aria-hidden="true"/>},
 ] as const
 type View = typeof views[number]['key']
 type InstallPrompt = Event & { prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}> }
@@ -43,13 +43,13 @@ const guidance = [
     <li>Klik <strong>Unduh hasil</strong>. Jika hasilnya ZIP, buka ZIP untuk melihat semua berkas.</li>
   </ol>},
   {key:'offline',label:'Unduh modul agar bisa dipakai offline',children:<div className="guide-copy">
-    <p>Saat masih terhubung ke internet, buka <strong>Pusat Modul</strong>, klik <strong>Unduh</strong> pada modul yang diperlukan, lalu tunggu status <strong>Terpasang</strong>.</p>
+    <p>Saat masih terhubung ke internet, buka <strong>Modul Offline</strong>, klik <strong>Unduh</strong> pada modul yang diperlukan, lalu tunggu status <strong>Terpasang</strong>.</p>
     <ul className="guide-steps">
       <li><strong>PDF Tools</strong> untuk pekerjaan PDF. Untuk mengenali teks dari PDF pindai, pasang <strong>OCR Tools</strong> juga.</li>
       <li><strong>Office Tools</strong> untuk mengambil teks DOCX atau PPTX. <strong>Data Tools</strong> untuk CSV, JSON, dan XLSX. <strong>Notebook Tools</strong> untuk IPYNB ke Markdown.</li>
       <li>Ubah format, ukuran, atau kompres PNG, JPG, dan WebP langsung dari browser. Gabung gambar ke PDF memakai <strong>PDF Tools</strong>.</li>
     </ul>
-    <p>Di <strong>Peta Format</strong>, status <strong>Siap offline</strong> berarti operasi itu bisa dijalankan tanpa internet di browser ini. Operasi berstatus <strong>Perlu server</strong> membutuhkan koneksi dan server aktif.</p>
+    <p>Di <strong>Daftar Format</strong>, status <strong>Siap offline</strong> berarti operasi itu bisa dijalankan tanpa internet di browser ini. Operasi berstatus <strong>Perlu server</strong> membutuhkan koneksi dan server aktif.</p>
   </div>},
   {key:'kompres-hd',label:'Kompres berkas atau tingkatkan resolusi gambar',children:<ul className="guide-steps">
     <li><strong>Kompres gambar</strong> mengurangi ukuran PNG, JPG, atau WebP. Coba turunkan kualitas jika ingin berkas lebih ringan.</li>
@@ -58,7 +58,7 @@ const guidance = [
     <li><strong>Tingkatkan HD</strong> memperbesar gambar dan mempertajam tepi. Resolusi mengikuti batas 16 megapiksel dan detail yang hilang dari gambar asli tidak bisa dipulihkan.</li>
   </ul>},
   {key:'bantuan',label:'Jika unduhan atau konversi belum berhasil',children:<ul className="guide-steps">
-    <li>Jika unduhan modul gagal, pastikan internet tersambung. Buka kembali <strong>Pusat Modul</strong> dan klik <strong>Unduh</strong> lagi.</li>
+    <li>Jika unduhan modul gagal, pastikan internet tersambung. Buka kembali <strong>Modul Offline</strong> dan klik <strong>Unduh</strong> lagi.</li>
     <li>Jika tombol konversi belum aktif, periksa format tujuan, berkas yang dipilih, dan pesan di bawah pengaturan output.</li>
     <li>Ukuran semua berkas maksimal <strong>10 MB</strong>. Untuk menggabungkan berkas, masukkan hingga 12 PDF atau hingga 12 gambar dalam satu konversi.</li>
     <li>Jika unduhan hasil selesai, cari berkas di daftar unduhan browser. Buka hasilnya dan periksa halaman, gambar, serta teks yang terbaca.</li>
@@ -294,7 +294,7 @@ export default function Studio() {
     if (!op || missing.length || running) return
     if (op.server) {
       if (!serverReady || !online || !health.operations.includes(op.id)) {
-        setError('Server belum tersedia untuk operasi ini. Periksa pengaturan dan koneksi.');return
+        setError('Server belum tersedia untuk operasi ini. Periksa koneksi dan status server di Preferensi.');return
       }
       modal.confirm({title:'Kirim berkas untuk dikonversi?',content:`Berkas “${files[0].name}” akan dikirim ke ${api} untuk diproses.`,okText:'Kirim & konversi',cancelText:'Batal',onOk:()=>process(op)})
     } else void process(op)
@@ -323,7 +323,7 @@ export default function Studio() {
     {!standalone && <Button size="small" icon={<DownloadOutlined aria-hidden="true"/>} onClick={installApp}>Pasang aplikasi</Button>}
   </aside>
   const formatMap = <section className="panel format-map" ref={map} aria-labelledby={view==='format'?'format-page-title':'map-title'}>
-    {view!=='format' && <div className="section-head"><div className="card-title"><span className="title-icon"><CompassOutlined aria-hidden="true"/></span><div><h2 id="map-title">Peta Format</h2><p>Lihat format, tujuan, dan status setiap operasi.</p></div></div></div>}
+    {view!=='format' && <div className="section-head"><div className="card-title"><span className="title-icon"><CompassOutlined aria-hidden="true"/></span><div><h2 id="map-title">Daftar Format</h2><p>Lihat format, tujuan, dan status setiap operasi.</p></div></div></div>}
     <Tabs activeKey={group} onChange={v=>setGroup(v as Group)} items={groups.map(g=>({key:g.id,label:<span className="tab-label">{groupIcons[g.id]} {g.id}</span>,
       children:<div className="map-rows">{[...g.ext,...(g.id==='Dokumen'?['MD']:[])].flatMap(source=>operations(source).map(item=>
         <button type="button" className="map-row" disabled={item.soon || running || loadingSample} key={source+item.id} onClick={()=>openFormat(source,item)}><span className={'format-pill '+g.tone}>{source}</span><ArrowRightOutlined className="map-arrow"/>
@@ -331,10 +331,10 @@ export default function Studio() {
           <OperationStatus op={item} online={online} serverReady={!!serverReady && !!health?.operations.includes(item.id)} installed={installed}/>
         </button>))}</div>}))}/>
   </section>
-  const guidePanel = <section className="panel guide" ref={guide}><CardTitle icon={<InfoCircleOutlined aria-hidden="true"/>} title="Panduan" detail="Cara konversi, penggunaan offline, dan bantuan saat terjadi kendala."/><Collapse ghost defaultActiveKey="mulai" items={guidance}/><div className="guide-actions"><Button onClick={()=>go('modul')}>Buka Pusat Modul</Button><Button onClick={()=>go('format')}>Lihat Peta Format</Button></div></section>
+  const guidePanel = <section className="panel guide" ref={guide}><CardTitle icon={<InfoCircleOutlined aria-hidden="true"/>} title="Panduan" detail="Cara konversi, penggunaan offline, dan bantuan saat terjadi kendala."/><Collapse ghost defaultActiveKey="mulai" items={guidance}/><div className="guide-actions"><Button onClick={()=>go('modul')}>Buka Modul Offline</Button><Button onClick={()=>go('format')}>Lihat Daftar Format</Button></div></section>
 
   const converter = <section className="converter-workbench" ref={workbench} tabIndex={-1} aria-label="Area konversi">
-    {home && <div className="workbench-heading"><h2>Konverter Berkas</h2><Button type="link" icon={<CompassOutlined aria-hidden="true"/>} onClick={()=>go('format')}>Peta Format</Button></div>}
+    {home && <div className="workbench-heading"><h2>Olah Berkas</h2><Button type="link" icon={<CompassOutlined aria-hidden="true"/>} onClick={()=>go('format')}>Daftar Format</Button></div>}
         <section className="panel stage-panel" aria-label="Tahap konversi">
           <Steps current={stage} responsive={false} size="small" items={['Pilih berkas','Atur output','Konversi','Unduh'].map(title=>({title}))}/>
         </section>
@@ -400,9 +400,9 @@ export default function Studio() {
               {op.id.startsWith('ocr-') && <label className="field">Bahasa OCR<Select disabled={running} value={opts.language} onChange={value=>update('language',value)} options={[{value:'both',label:'Indonesia dan Inggris'},{value:'ind',label:'Indonesia'},{value:'eng',label:'Inggris'}]}/></label>}
               {op.min && files.length < op.min && <Alert type="info" showIcon message="Tambahkan minimal dua PDF. Susun urutannya di daftar berkas."/>}
               {missing.length>0 && <Alert type="info" showIcon message={`Operasi ini memerlukan ${modules.filter(m=>missing.includes(m.id)).map(m=>m.name).join(' dan ')}.`}
-                action={<Button size="small" onClick={()=>go('modul')}>Pusat Modul</Button>}/>}
+                action={<Button size="small" onClick={()=>go('modul')}>Modul Offline</Button>}/>}
               {op.server && (!serverReady || !health?.operations.includes(op.id) || !online) && <Alert type="warning" showIcon message="Server belum tersedia untuk operasi ini."
-                action={<Button size="small" onClick={()=>go('pengaturan')}>Pengaturan</Button>}/>}
+                action={<Button size="small" onClick={()=>go('pengaturan')}>Preferensi</Button>}/>}
               {op.server && serverReady && online && health?.operations.includes(op.id) && <Alert type="info" showIcon message="Berkas dikirim ke server setelah kamu menyetujui."/>}
             </div>}
             {running && <div className="running" role="status">{percent===null ? <><Spin size="small"/><span>{processLabel}…</span></> : <><span>{processLabel}</span><Progress percent={percent}/></>}</div>}
@@ -444,17 +444,17 @@ export default function Studio() {
             setGroup(g.id);setSample(sampleFor[g.id]);go('format')
           }}
         })}/>{converter}{formatMap}{guidePanel}</>}
-      {view==='konverter' && <><PageTitle title="Konverter Berkas" subtitle="Pilih berkas dan tentukan format yang kamu butuhkan."
-        action={<Button icon={<CompassOutlined aria-hidden="true"/>} onClick={()=>go('konverter','map')}>Lihat peta format</Button>}/>
+      {view==='konverter' && <><PageTitle title="Olah Berkas" subtitle="Pilih berkas dan tentukan format yang kamu butuhkan."
+        action={<Button icon={<CompassOutlined aria-hidden="true"/>} onClick={()=>go('konverter','map')}>Lihat Daftar Format</Button>}/>
         {converter}{formatMap}{guidePanel}
       </>}
-      {view==='format' && <><div className="page-title"><div><h1 id="format-page-title">Peta Format</h1><p>Cari format asal, pilihan hasil, dan status setiap konversi.</p></div></div>{formatMap}</>}
-      {view==='modul' && <><PageTitle title="Pusat Modul" subtitle="Unduh modul sesuai kebutuhan untuk konversi offline." action={<Button icon={<HddOutlined aria-hidden="true"/>} onClick={()=>go('penyimpanan')}>Kelola penyimpanan</Button>}/>
+      {view==='format' && <><div className="page-title"><div><h1 id="format-page-title">Daftar Format</h1><p>Cari format asal, pilihan hasil, dan status setiap konversi.</p></div></div>{formatMap}</>}
+      {view==='modul' && <><PageTitle title="Modul Offline" subtitle="Unduh modul sesuai kebutuhan untuk konversi offline." action={<Button icon={<HddOutlined aria-hidden="true"/>} onClick={()=>go('penyimpanan')}>Buka Ruang Lokal</Button>}/>
         {moduleError && <Alert type="warning" showIcon message={moduleError} className="feedback"/>}
         <div className="module-grid">
           <article className="panel module-card"><div className="module-top"><span className="title-icon green"><FileImageOutlined aria-hidden="true"/></span><Tag color="green">Bawaan</Tag></div>
             <h2>Image Tools</h2><span className="module-formats">PNG · JPG · WEBP</span><p>Ubah format, kompres, dan tingkatkan resolusi gambar langsung di browser.</p>
-            <div className="module-meta"><span>Versi 1.0.0</span><span>Bagian aplikasi inti</span></div><Button onClick={()=>go('konverter')}>Buka konverter</Button>
+            <div className="module-meta"><span>Versi 1.0.0</span><span>Bagian aplikasi inti</span></div><Button onClick={()=>go('konverter')}>Buka Olah Berkas</Button>
           </article>
           {modules.map(item=><article className="panel module-card" key={item.id}>
             <div className="module-top"><span className="title-icon">{item.id==='pdf'?<FilePdfOutlined aria-hidden="true"/>:item.id==='data'?<DatabaseOutlined aria-hidden="true"/>:item.id==='ocr'?<ExperimentOutlined aria-hidden="true"/>:<FileTextOutlined aria-hidden="true"/>}</span>
@@ -468,7 +468,7 @@ export default function Studio() {
           </article>)}
         </div>
       </>}
-      {view==='penyimpanan' && <><PageTitle title="Penyimpanan" subtitle="Kelola ruang yang digunakan BerkasFlow di browser ini."/>
+      {view==='penyimpanan' && <><PageTitle title="Ruang Lokal" subtitle="Kelola ruang yang digunakan BerkasFlow di browser ini."/>
         <div className="panel disk-panel"><CardTitle icon={<HddOutlined aria-hidden="true"/>} title="Penggunaan penyimpanan" detail="Ukuran aset yang tersimpan dan estimasi ruang dari browser."/>
           {disk ? <><div className="disk-rows">{([
             ['Cache aplikasi inti',disk.core],['Cache sementara',disk.temp],['Cache modul',disk.module],['Estimasi pemakaian browser',disk.usage],['Kuota browser',disk.quota],
@@ -483,7 +483,7 @@ export default function Studio() {
           <div className="setting-actions"><Button onClick={()=>go('modul')}>Kelola modul</Button><Button onClick={resetPrefs}>Reset preferensi</Button></div>
         </div>
       </>}
-      {view==='pengaturan' && <><PageTitle title="Pengaturan" subtitle="Sesuaikan pemakaian sumber daya dan koneksi server."/>
+      {view==='pengaturan' && <><PageTitle title="Preferensi" subtitle="Sesuaikan pemakaian sumber daya dan koneksi server."/>
         <section className="panel setting-card"><div className="setting-head"><CardTitle icon={<CompassOutlined aria-hidden="true"/>} title="Animasi laut 3D" detail="Tampilkan hewan laut bergerak di latar semua halaman."/>
           <Switch aria-label="Animasi laut 3D" checked={prefs.seaAnimation} onChange={value=>setPrefs(old=>({...old,seaAnimation:value}))}/></div></section>
         <section className="panel setting-card"><div className="setting-head"><CardTitle icon={<ThunderboltOutlined aria-hidden="true"/>} title="Mode hemat sumber daya" detail="Gunakan gambar terumbu statis dan render PDF yang lebih ringan."/>
@@ -496,7 +496,7 @@ export default function Studio() {
           {!serverEnabled && <Alert type="info" showIcon message="Isi alamat API untuk mengaktifkan mode server. Konversi lokal tetap tersedia."/>}
         </section>
         <section className="panel setting-card"><CardTitle icon={<RedoOutlined aria-hidden="true"/>} title="Preferensi browser" detail="Preferensi tersimpan pada perangkat ini."/>
-          <div className="setting-actions"><Button danger onClick={resetPrefs}>Reset preferensi</Button><Button onClick={()=>go('konverter','map')}>Peta Format</Button><Button onClick={()=>go('konverter','guide')}>Panduan</Button></div>
+          <div className="setting-actions"><Button danger onClick={resetPrefs}>Reset preferensi</Button><Button onClick={()=>go('konverter','map')}>Daftar Format</Button><Button onClick={()=>go('konverter','guide')}>Panduan</Button></div>
         </section>
       </>}
       <footer className="footer"><span>BerkasFlow</span><button onClick={()=>go(home?'beranda':'konverter','guide')}>Panduan</button></footer>
