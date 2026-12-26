@@ -85,6 +85,8 @@ try {
   await page.getByText('Server siap digunakan.',{exact:true}).waitFor()
   await nav('Olah Berkas')
   await check('docx-md','docx','README (Markdown)',{server:true})
+  await check('md-docx','md','DOCX',{server:true})
+  await check('md-pdf','md','PDF',{server:true})
   await check('docx-pdf','docx','PDF',{server:true})
   for (const [id,label] of [['png','PNG'],['jpg','JPG'],['pdf','PDF'],['zip','Paket presentasi (PDF + PNG)']])
     await check('pptx-'+id,'pptx',label,{range:id==='zip'?'3,1':'2',server:true})
