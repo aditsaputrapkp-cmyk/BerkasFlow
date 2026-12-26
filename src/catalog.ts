@@ -3,7 +3,7 @@ export const OUTPUT_LIMIT = 40 * 1024 * 1024
 export const IMAGE_LIMIT = 16_000_000
 
 export const groups = [
-  { id: 'Dokumen', ext: ['DOCX'], tone: 'blue', help: 'Teks dan dokumen siap cetak' },
+  { id: 'Dokumen', ext: ['DOCX', 'MD'], tone: 'blue', help: 'Teks dan dokumen siap cetak' },
   { id: 'Presentasi', ext: ['PPTX'], tone: 'orange', help: 'Ekspor slide dan paket presentasi' },
   { id: 'PDF', ext: ['PDF'], tone: 'red', help: 'Kompres, pisah, gabung, putar, dan ekspor' },
   { id: 'Gambar', ext: ['PNG', 'JPG', 'WEBP'], tone: 'green', help: 'Kompres, ubah format, dan tingkatkan resolusi' },
@@ -18,7 +18,6 @@ export type Operation = {
   out: string
   modules?: Module[]
   server?: boolean
-  soon?: boolean
   range?: boolean
   quality?: boolean
   max?: number
@@ -28,11 +27,11 @@ export const modules: {id: Module; name: string; formats: string; description: s
   {id:'pdf',name:'PDF Tools',formats:'PDF · PNG · JPG · MD · DOCX',description:'Kompres, ekspor, buat, gabung, pisah, dan putar PDF.'},
   {id:'data',name:'Data Tools',formats:'CSV · JSON · XLSX',description:'Tukar format data dan ekspor lembar kerja.'},
   {id:'notebook',name:'Notebook Tools',formats:'IPYNB · MD',description:'Ekspor sel dan output teks yang tersimpan.'},
-  {id:'office',name:'Office Tools',formats:'DOCX · PPTX · TXT',description:'Ambil teks dokumen dan slide.'},
+  {id:'office',name:'Office Tools',formats:'DOCX · PPTX · TXT',description:'Ekspor teks dokumen dan slide ke TXT atau teks slide ke DOCX.'},
   {id:'ocr',name:'OCR Tools',formats:'PNG · JPG · WEBP · PDF · DOCX',description:'Kenali teks bahasa Indonesia dan Inggris.'},
 ]
 const image = ['PNG','JPG','WEBP']
-export const formats = [...groups.flatMap(g => [...g.ext]), 'MD']
+export const formats: string[] = groups.flatMap(g => [...g.ext])
 export const normalize = (name: string) => (name.split('.').length > 1 ? name.split('.').at(-1)!.toUpperCase() : '').replace(/^JPEG$/, 'JPG').replace(/^MARKDOWN$/, 'MD')
 const archive:Operation = {id:'archive-zip',label:'Buat arsip ZIP',out:'ZIP',max:12}
 export function operations(ext: string): Operation[] {
@@ -54,14 +53,14 @@ function conversionOperations(ext: string): Operation[] {
       {id:'docx-pdf',label:'PDF',out:'PDF',server:true},
       {id:'docx-md',label:'README (Markdown)',out:'MD',server:true},
     ]
-    case 'MD': return [{id:'md-docx',label:'DOCX',out:'DOCX',soon:true},{id:'md-pdf',label:'PDF',out:'PDF',soon:true}]
+    case 'MD': return [{id:'md-docx',label:'DOCX',out:'DOCX',server:true},{id:'md-pdf',label:'PDF',out:'PDF',server:true}]
     case 'PPTX': return [
       {id:'pptx-txt',label:'TXT',out:'TXT',modules:['office'],range:true},
       {id:'pptx-png',label:'PNG',out:'PNG',server:true,range:true},
       {id:'pptx-jpg',label:'JPG',out:'JPG',server:true,range:true,quality:true},
       {id:'pptx-pdf',label:'PDF',out:'PDF',server:true,range:true},
       {id:'pptx-zip',label:'Paket presentasi (PDF + PNG)',out:'ZIP',server:true,range:true},
-      {id:'pptx-docx',label:'DOCX',out:'DOCX',soon:true},
+      {id:'pptx-docx',label:'DOCX (teks slide)',out:'DOCX',modules:['office'],range:true},
     ]
     case 'PDF': return [
       {id:'pdf-png',label:'PNG',out:'PNG',modules:['pdf'],range:true},
