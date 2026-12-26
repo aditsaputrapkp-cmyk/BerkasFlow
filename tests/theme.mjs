@@ -85,7 +85,7 @@ try {
       }
     })
     await page.goto(new URL('#konverter',app).href)
-    await page.getByRole('heading',{name:'Konverter Berkas',exact:true}).waitFor()
+    await page.getByRole('heading',{name:'Olah Berkas',exact:true}).waitFor()
     await page.locator('.reef-canvas-ready').waitFor()
     await page.waitForFunction(()=>document.querySelector('.reef-canvas-ready')?.width>300)
     assert.ok(await page.locator('.reef-canvas-ready').evaluate(canvas=>{
@@ -95,11 +95,11 @@ try {
     assert.match(await page.locator('.upload-panel').evaluate(panel=>getComputedStyle(panel).backgroundColor),/rgba\(.+, 0\.71\)/)
     assert.equal(models.length,1)
     await page.evaluate(()=>{window.initialReefCanvas = document.querySelector('.reef-canvas')})
-    for (const name of ['Peta Format','Pusat Modul','Penyimpanan','Pengaturan','Beranda']) {
+    for (const name of ['Daftar Format','Modul Offline','Ruang Lokal','Preferensi','Jelajah']) {
       await navigate(page,name,mobile)
-      await page.getByRole('heading',{name:name==='Beranda'?'Konversi berkas dalam satu tempat':name,exact:true,level:1}).waitFor()
+      await page.getByRole('heading',{name:name==='Jelajah'?'Konversi berkas dalam satu tempat':name,exact:true,level:1}).waitFor()
       assert.ok(await page.locator('.reef-canvas-ready').evaluate(canvas=>canvas===window.initialReefCanvas))
-      if (screenshotFolder && name==='Pusat Modul') {
+      if (screenshotFolder && name==='Modul Offline') {
         await page.screenshot({path:join(screenshotFolder,mobile?'reef-modules-mobile.png':'reef-modules-desktop.png'),timeout:30000})
       }
     }
@@ -113,10 +113,10 @@ try {
     assert.equal(await page.locator('.reef-canvas').isVisible(),false)
     assert.equal(await page.locator('.reef-illustration').isVisible(),true)
     assert.equal(await page.locator('.reef-environment').getAttribute('data-motion'),'static')
-    await navigate(page,'Pusat Modul',mobile)
+    await navigate(page,'Modul Offline',mobile)
     await button(page,'Putar animasi').waitFor()
     assert.equal(await page.locator('.reef-canvas').isVisible(),false)
-    await navigate(page,'Beranda',mobile)
+    await navigate(page,'Jelajah',mobile)
     await button(page,'Putar animasi').press('Enter')
     await page.locator('.reef-canvas-ready').waitFor()
     await button(page,'Mulai konversi').click()
@@ -124,27 +124,27 @@ try {
     await convert(page)
 
     await button(page,'Gambar (PNG)').click()
-    await page.getByRole('heading',{name:'Peta Format',exact:true,level:1}).waitFor()
+    await page.getByRole('heading',{name:'Daftar Format',exact:true,level:1}).waitFor()
     assert.equal(await page.getByRole('tab',{name:'Gambar',exact:true}).getAttribute('aria-selected'),'true')
     assert.ok(await page.locator('.reef-canvas-ready').evaluate(canvas=>canvas===window.initialReefCanvas))
     for (const name of ['Dokumen','Presentasi','PDF','Gambar','Notebook','Data']) {
       await page.getByRole('tab',{name,exact:true}).click()
       assert.ok(await page.locator('.map-row:visible').count()>0)
     }
-    await navigate(page,'Pengaturan',mobile)
+    await navigate(page,'Preferensi',mobile)
     await page.getByRole('switch',{name:'Animasi laut 3D'}).click()
     await page.reload()
     assert.equal(await page.getByRole('switch',{name:'Animasi laut 3D'}).getAttribute('aria-checked'),'false')
-    await navigate(page,'Beranda',mobile)
+    await navigate(page,'Jelajah',mobile)
     assert.equal(await page.locator('.reef-illustration').isVisible(),true)
     assert.equal(await page.locator('.reef-canvas').count(),0)
     await button(page,'Mulai konversi').click()
     await convert(page)
 
-    await navigate(page,'Pengaturan',mobile)
+    await navigate(page,'Preferensi',mobile)
     await page.getByRole('switch',{name:'Mode hemat sumber daya'}).click()
     await page.getByRole('switch',{name:'Animasi laut 3D'}).click()
-    await navigate(page,'Beranda',mobile)
+    await navigate(page,'Jelajah',mobile)
     assert.equal(await page.locator('.reef-illustration').isVisible(),true)
     assert.equal(await page.locator('.reef-canvas').count(),0)
     assert.equal(models.length,1)
@@ -190,7 +190,7 @@ try {
   await offlinePage.waitForFunction(()=>document.querySelector('.reef-illustration')?.naturalWidth>0)
   await offlinePage.getByRole('status').getByText('Offline',{exact:true}).waitFor()
   await offline.close()
-  console.log('PASS gambar statis: reduced motion, aset gagal, WebGL tidak tersedia, dan Beranda offline')
+  console.log('PASS gambar statis: reduced motion, aset gagal, WebGL tidak tersedia, dan Jelajah offline')
 } finally {
   await browser.close()
 }
