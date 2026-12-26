@@ -14,7 +14,6 @@ export function validate(files: File[], op?: Operation) {
 }
 export async function convert(files: File[], op: Operation, options: Options, progress: ProgressFn, server?: string): Promise<Output> {
   validate(files,op)
-  if (op.soon) throw Error('Operasi ini segera hadir.')
   let output: Output
   if (op.server) {
     if (!server || !navigator.onLine) throw Error('Server tidak tersedia. Periksa koneksi dan pengaturan server.')
